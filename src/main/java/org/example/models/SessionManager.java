@@ -1,12 +1,12 @@
 package org.example.models;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SessionManager {
-    private final Map<String, UserSession> sessions = new HashMap<>();
+    private final Map<Long, UserSession> sessions = new ConcurrentHashMap<>();
 
-    public UserSession getUserSession(String chatId) {
+    public UserSession getUserSession(long chatId) {
         return sessions.computeIfAbsent(chatId, UserSession::new);
     }
 }

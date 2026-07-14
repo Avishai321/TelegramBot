@@ -1,45 +1,14 @@
 package org.example.models;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter @Setter
 public class UserSession {
-    private final String chatId;
-    private UserState currentState;
-    private String firstName;
-    private String id;
+    private final long chatId;
+    private UserState currentState = UserState.FREE;
 
-    public UserSession(String chatId) {
+    public UserSession(long chatId) {
         this.chatId = chatId;
-        currentState = UserState.FREE;
-    }
-
-    public String getChatId() {
-        return chatId;
-    }
-
-    public UserState getCurrentState() {
-        return currentState;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setCurrentState(UserState currentState) {
-        this.currentState = currentState;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public boolean registered() {
-        return this.firstName != null && this.id != null;
     }
 }

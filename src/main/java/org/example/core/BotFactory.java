@@ -1,22 +1,25 @@
 package org.example.core;
 
+import org.example.models.SessionManager;
 import org.example.handlers.commands.StartCommandHandler;
-import org.example.handlers.commands.RegisterCommandHandler;
-import org.example.handlers.states.FirstNameStateHandler;
-import org.example.handlers.states.IdStateHandler;
+import org.example.handlers.commands.PollCommandHandler;
+import org.example.resilience.RetryManager;
 
 public class BotFactory {
     public static CoreBot createBot(String botUsername, String botToken) {
-        UpdateRouter router = new UpdateRouter();
-        router.registerCommand(new StartCommandHandler());
-        router.registerCommand(new RegisterCommandHandler());
-
-        router.registerState(new FirstNameStateHandler());
-        router.registerState(new IdStateHandler());
-
         CoreBot bot = new CoreBot(botUsername, botToken);
-        bot.setUpdateRouter(router);
 
+        RetryManager retryManager = new RetryManager();
+        bot.setRetryManager(retryManager);
+
+        UpdateRouter router = new UpdateRouter();
+        // Order matters, the first handler that can handle an update - will do it (check UpdateRouter.route).
+        // Register the most specific handlers first.
+        SessionManager sessionManager = new SessionManager();
+        router.registerHandler(new StartCommandHandler(sessionManager, bot));
+        router.registerHandler(new PollCommandHandler(sessionManager, bot));
+
+        bot.setUpdateRouter(router);
         return bot;
     }
 }
